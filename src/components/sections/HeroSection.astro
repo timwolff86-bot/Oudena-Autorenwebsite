@@ -15,7 +15,17 @@ if (!entry) throw new Error(`Missing home content for lang=${lang}`);
 const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
 ---
 
-<section class="section section--rust hero" id="hero">
+<section class="hero" id="hero">
+  <video
+    class="hero__video"
+    muted
+    loop
+    playsinline
+    poster="/images/cover.jpg"
+  >
+    <source src="/videos/hero-loop.mp4" type="video/mp4" />
+  </video>
+  <div class="hero__overlay" aria-hidden="true"></div>
   <BlueprintMotif variant="orbit" class="hero__motif" />
   <div class="container hero__content">
     <p class="eyebrow">{lang === 'de' ? 'Science-Fiction-Roman' : 'Science Fiction Novel'}</p>
@@ -28,6 +38,23 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     </div>
   </div>
 </section>
+
+<script>
+  const heroVideo = document.querySelector<HTMLVideoElement>('.hero__video');
+  const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function syncMotion() {
+    if (!heroVideo) return;
+    if (reduceMotionQuery.matches) {
+      heroVideo.pause();
+    } else {
+      heroVideo.play().catch(() => {});
+    }
+  }
+
+  syncMotion();
+  reduceMotionQuery.addEventListener('change', syncMotion);
+</script>
 
 <section class="section container">
   <div class="grid grid--2 home-intro">
@@ -53,6 +80,33 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     position: relative;
     overflow: hidden;
     scroll-margin-top: var(--header-height);
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(28rem, 92vh, 54rem);
+    color: var(--color-cream);
+  }
+
+  .hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+  }
+
+  .hero__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      rgba(23, 19, 15, 0.9) 0%,
+      rgba(23, 19, 15, 0.68) 38%,
+      rgba(23, 19, 15, 0.25) 70%,
+      rgba(23, 19, 15, 0.05) 100%
+    );
   }
 
   .hero__motif {
@@ -61,12 +115,16 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     width: 100%;
     height: 100%;
     color: var(--color-cream);
-    opacity: 0.5;
+    opacity: 0.35;
     pointer-events: none;
+    z-index: 1;
   }
 
   .hero__content {
     position: relative;
+    z-index: 2;
+    width: 100%;
+    padding-block: clamp(2.5rem, 8vw, 5rem);
   }
 
   .hero__tagline {
@@ -74,6 +132,33 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     font-size: 1.4rem;
     margin-top: 0.5rem;
   }
+
+  /* Schmalere Bildschirme: das (im Original querformatige) Video wird
+     stärker beschnitten, dadurch bleibt links weniger "ruhige" Fläche
+     fürs Overlay. Text wandert an den unteren Rand, Overlay verdunkelt
+     zusätzlich von unten, damit er trotzdem lesbar bleibt. */
+  @media (max-width: 720px) {
+    .hero {
+      align-items: flex-end;
+      min-height: clamp(26rem, 100svh, 44rem);
+    }
+
+    .hero__overlay {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(23, 19, 15, 0.35) 0%,
+          rgba(23, 19, 15, 0.55) 45%,
+          rgba(23, 19, 15, 0.92) 100%
+        ),
+        linear-gradient(90deg, rgba(23, 19, 15, 0.85) 0%, rgba(23, 19, 15, 0.4) 80%);
+    }
+
+    .hero__content {
+      padding-block-end: clamp(2rem, 8vw, 3rem);
+    }
+  }
+
 
   .home-intro {
     align-items: stretch;

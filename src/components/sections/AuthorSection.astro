@@ -1,0 +1,55 @@
+---
+import { getEntry, render } from 'astro:content';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const entry = await getEntry('pages', `author-${lang}`);
+if (!entry) throw new Error(`Missing author content for lang=${lang}`);
+const { pressContact } = entry.data as Record<string, string>;
+const { Content } = await render(entry);
+---
+
+<section class="section author-section" id="author">
+  <div class="container">
+    <p class="eyebrow">{lang === 'de' ? 'Über den Autor' : 'About the Author'}</p>
+    <h1>Tim Falk</h1>
+
+    <div class="grid grid--2 author-layout">
+      <img
+        src="/images/author.jpg"
+        alt="Tim Falk, Autor von Oudena – Aus der Bahn"
+        class="author-image"
+        width="1183"
+        height="1577"
+      />
+      <div class="prose">
+        <Content />
+        <p class="placeholder-note">
+          {lang === 'de' ? 'Presse & Verlage:' : 'Press & publishers:'} {pressContact}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .author-section {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .author-layout {
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .author-image {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+  }
+</style>

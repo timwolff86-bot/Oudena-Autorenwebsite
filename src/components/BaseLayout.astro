@@ -1,0 +1,63 @@
+---
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import '../styles/global.css';
+import type { Lang } from '../i18n/ui';
+import { getAlternateUrl } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  ogImage?: string;
+  // Fuer Seiten ohne 1:1-Uebersetzungs-Pendant (z.B. einzelne Blogbeitraege,
+  // die es nur in einer Sprache gibt): alternative hreflang-Ziele explizit
+  // ueberschreiben, statt den Pfad blind auf die andere Sprache zu mappen.
+  alternatePaths?: { de: string; en: string };
+}
+
+const { lang, title, description, ogImage = '/images/og-cover.jpg', alternatePaths } = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const alternateDe = new URL(alternatePaths?.de ?? getAlternateUrl(Astro.url.pathname, 'de'), Astro.site);
+const alternateEn = new URL(alternatePaths?.en ?? getAlternateUrl(Astro.url.pathname, 'en'), Astro.site);
+const siteName = 'Oudena — Aus der Bahn';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} · {siteName}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="de" href={alternateDe} />
+    <link rel="alternate" hreflang="en" href={alternateEn} />
+    <link rel="alternate" hreflang="x-default" href={alternateDe} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@6..72,400;6..72,600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Zum Inhalt springen / Skip to content</a>
+    <Header lang={lang} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

@@ -1,0 +1,96 @@
+---
+import { getEntry, render } from 'astro:content';
+import { useTranslations } from '../../i18n/utils';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const entry = await getEntry('pages', `contact-${lang}`);
+if (!entry) throw new Error(`Missing contact content for lang=${lang}`);
+const { title, email } = entry.data as Record<string, string>;
+const { Content } = await render(entry);
+---
+
+<section class="section contact-section" id="contact">
+  <div class="container">
+    <p class="eyebrow">{t('nav.contact')}</p>
+    <h1>{title}</h1>
+
+    <div class="grid grid--2 contact-layout">
+      <div class="prose">
+        <Content />
+        <p><strong>{email}</strong></p>
+      </div>
+
+      <div class="card">
+        <h2>{t('newsletter.formTitle')}</h2>
+        <!--
+          Reine UI, kein Backend. Die onsubmit-Funktion ist bewusst isoliert,
+          damit spaeter (Mailchimp/Buttondown o.ae.) hier eingehaengt werden
+          kann, ohne Markup/Styles anzufassen.
+        -->
+        <form class="newsletter-form" data-newsletter-form>
+          <label for="newsletter-email">{t('newsletter.emailLabel')}</label>
+          <input
+            id="newsletter-email"
+            name="email"
+            type="email"
+            required
+            placeholder={lang === 'de' ? 'name@beispiel.de' : 'name@example.com'}
+          />
+          <button type="submit" class="button button--primary">{t('newsletter.submit')}</button>
+        </form>
+        <p class="placeholder-note">{t('newsletter.disclaimer')}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Platzhalter-Submit-Handler: bewusst von jeglichem Versanddienst getrennt.
+  // Spaeter hier z.B. einen fetch() an Mailchimp/Buttondown einbauen.
+  function handleNewsletterSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    // TODO(Tim): Newsletter-Anbieter anbinden. Aktuell nur UI-Demo.
+    console.info('[Oudena] Newsletter-Formular abgeschickt (noch ohne Backend):', new FormData(form).get('email'));
+    form.reset();
+    window.alert(
+      'Danke! (Platzhalter – dieses Formular ist noch nicht mit einem Newsletter-Dienst verbunden.)'
+    );
+  }
+
+  document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
+    form.addEventListener('submit', handleNewsletterSubmit);
+  });
+</script>
+
+<style>
+  .contact-section {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .contact-layout {
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .newsletter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-block: 1rem;
+  }
+
+  .newsletter-form input {
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+</style>

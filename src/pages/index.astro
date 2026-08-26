@@ -1,0 +1,30 @@
+---
+// Wurzel-URL: leitet auf die Standardsprache (DE) weiter. Als statische
+// Seite ohne Server-Redirect nutzen wir eine Client-Weiterleitung, die die
+// Browsersprache beruecksichtigt, plus einen sichtbaren Fallback-Link.
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0; url=/de/" />
+    <title>Oudena — Aus der Bahn</title>
+  </head>
+  <body>
+    <p>
+      Weiterleitung … / Redirecting … <a href="/de/">Deutsch</a> ·
+      <a href="/en/">English</a>
+    </p>
+    <script>
+      const preferred = (navigator.language || 'de').toLowerCase().startsWith('en') ? 'en' : 'de';
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem('oudena-lang');
+      } catch {
+        // ignore
+      }
+      window.location.replace(`/${stored ?? preferred}/`);
+    </script>
+  </body>
+</html>

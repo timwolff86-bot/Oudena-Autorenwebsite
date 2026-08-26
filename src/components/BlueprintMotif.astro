@@ -1,0 +1,46 @@
+---
+// Wiederkehrendes grafisches Motiv, angelehnt an die Blueprint-Linien des
+// Covers (Orbits, Messkurven, Flugbahn). Rein dekorativ (aria-hidden).
+interface Props {
+  class?: string;
+  variant?: 'orbit' | 'trajectory';
+}
+
+const { class: className = '', variant = 'orbit' } = Astro.props;
+---
+
+{
+  variant === 'orbit' ? (
+    <svg
+      class={className}
+      viewBox="0 0 600 300"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <ellipse cx="300" cy="150" rx="260" ry="90" stroke="currentColor" stroke-width="1" opacity="0.35" />
+      <ellipse cx="300" cy="150" rx="190" ry="140" stroke="currentColor" stroke-width="1" opacity="0.25" />
+      <circle cx="300" cy="150" r="6" fill="currentColor" opacity="0.6" />
+      <circle cx="60" cy="120" r="3" fill="currentColor" opacity="0.7" />
+      <path d="M60 120 L120 60" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.5" />
+    </svg>
+  ) : (
+    <svg
+      class={className}
+      viewBox="0 0 600 200"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M10 180 C 150 40, 350 190, 590 20"
+        stroke="currentColor"
+        stroke-width="1"
+        stroke-dasharray="2 8"
+        opacity="0.4"
+      />
+      <circle cx="590" cy="20" r="4" fill="currentColor" opacity="0.6" />
+      <path d="M560 10 L590 20 L560 35" stroke="currentColor" stroke-width="1" opacity="0.6" fill="none" />
+    </svg>
+  )
+}

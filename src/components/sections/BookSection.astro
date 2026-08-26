@@ -1,0 +1,69 @@
+---
+import { getEntry, render } from 'astro:content';
+import BlueprintMotif from '../BlueprintMotif.astro';
+import { useTranslations } from '../../i18n/utils';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const entry = await getEntry('pages', `book-${lang}`);
+if (!entry) throw new Error(`Missing book content for lang=${lang}`);
+const { status } = entry.data as Record<string, string>;
+const { Content } = await render(entry);
+---
+
+<section class="section section--alt book-section" id="book">
+  <div class="container">
+    <p class="eyebrow">{lang === 'de' ? 'Das Buch' : 'The Book'}</p>
+    <h1>Oudena — {lang === 'de' ? 'Aus der Bahn' : 'Off Course'}</h1>
+    <p class="badge">{t('status.label')}: {status}</p>
+
+    <div class="grid grid--2 book-layout">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside>
+        <img
+          src="/images/cover.jpg"
+          alt={lang === 'de' ? 'Buchcover „Oudena – Aus der Bahn“ von Tim Falk' : 'Book cover "Oudena – Aus der Bahn" by Tim Falk'}
+          class="cover-image"
+          width="1054"
+          height="1492"
+        />
+        <BlueprintMotif variant="trajectory" class="book-motif" />
+      </aside>
+    </div>
+
+    <div class="cta-row">
+      <a class="button button--primary" href="#sample">{t('cta.sample')}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .book-section {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .book-layout {
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .book-motif {
+    margin-top: 1.5rem;
+    color: var(--color-rust);
+    opacity: 0.8;
+  }
+
+  .cover-image {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+  }
+</style>

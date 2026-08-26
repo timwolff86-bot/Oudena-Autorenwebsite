@@ -1,0 +1,56 @@
+---
+// Klar erkennbarer Bild-Platzhalter (graue Box + Beschriftung), siehe
+// Briefing Abschnitt 5: "keine Fantasie-Bilder von echten Orten/Personen
+// erzeugen, die als 'fertig' durchgehen könnten".
+interface Props {
+  label: string;
+  ratio?: string; // z.B. "16/9", "3/4"
+  class?: string;
+}
+
+const { label, ratio = '16/9', class: className = '' } = Astro.props;
+---
+
+<div
+  class:list={['placeholder-image', className]}
+  style={{ aspectRatio: ratio }}
+  role="img"
+  aria-label={label}
+>
+  <span class="placeholder-image__icon" aria-hidden="true">▧</span>
+  <span class="placeholder-image__label">{label}</span>
+</div>
+
+<style>
+  .placeholder-image {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    background-repeat: repeat;
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--color-surface),
+      var(--color-surface) 10px,
+      var(--color-bg-alt) 10px,
+      var(--color-bg-alt) 20px
+    );
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .placeholder-image__icon {
+    font-size: 1.75rem;
+    opacity: 0.6;
+  }
+
+  .placeholder-image__label {
+    font-size: 0.85rem;
+    max-width: 22rem;
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const allPosts = await getCollection('blog', ({ data }) => data.lang === lang && !data.draft);
+const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const title = lang === 'de' ? 'News' : 'News';
+const description =
+  lang === 'de'
+    ? 'Updates zum Schreib- und Veröffentlichungsprozess von Oudena – Aus der Bahn.'
+    : 'Updates on the writing and publication process of Oudena.';
+
+const dateFormatter = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout lang={lang} title={title} description={description}>
+  <section class="section container">
+    <p class="eyebrow">{t('nav.blog')}</p>
+    <h1>{title}</h1>
+
+    {posts.length === 0 && <p class="lede">{t('blog.empty')}</p>}
+
+    <ul class="post-list">
+      {
+        posts.map((post) => (
+          <li class="card post-list__item">
+            <p class="placeholder-note">{dateFormatter.format(post.data.date)}</p>
+            <h2>
+              <a href={`/${lang}/blog/${post.id.replace(/-(de|en)$/, '')}/`}>{post.data.title}</a>
+            </h2>
+            <p>{post.data.excerpt}</p>
+            <a href={`/${lang}/blog/${post.id.replace(/-(de|en)$/, '')}/`}>{t('cta.readMore')} →</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .post-list {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+</style>

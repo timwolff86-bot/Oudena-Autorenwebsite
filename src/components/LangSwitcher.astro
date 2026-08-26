@@ -1,0 +1,67 @@
+---
+import { languages, type Lang } from '../i18n/ui';
+import { getAlternateUrl } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+
+<nav class="lang-switcher" aria-label="Sprachauswahl / Language selection">
+  {
+    (Object.keys(languages) as Lang[]).map((code) => (
+      <a
+        href={getAlternateUrl(pathname, code)}
+        class:list={['lang-switcher__link', { 'is-active': code === lang }]}
+        aria-current={code === lang ? 'true' : undefined}
+        data-set-lang={code}
+      >
+        {code.toUpperCase()}
+      </a>
+    ))
+  }
+</nav>
+
+<script>
+  // Merkt die zuletzt gewählte Sprache, damit z.B. der Klick auf "Start" im
+  // Logo o.ä. spaeter einmal die bevorzugte Sprache beruecksichtigen koennte.
+  document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((link) => {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('oudena-lang', link.dataset.setLang ?? 'de');
+      } catch {
+        // localStorage evtl. nicht verfuegbar (Privatmodus) - kein Problem.
+      }
+    });
+  });
+</script>
+
+<style>
+  .lang-switcher {
+    display: flex;
+    gap: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+  }
+
+  .lang-switcher__link {
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    border: 1px solid transparent;
+  }
+
+  .lang-switcher__link:hover {
+    color: var(--color-cream);
+  }
+
+  .lang-switcher__link.is-active {
+    color: var(--color-cream);
+    border-color: var(--color-border);
+    background: var(--color-surface);
+  }
+</style>

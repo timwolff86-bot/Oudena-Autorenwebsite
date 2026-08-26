@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  post: CollectionEntry<'blog'>;
+}
+
+const { lang, post } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(post);
+const dateFormatter = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={post.data.title}
+  description={post.data.excerpt}
+  alternatePaths={{ de: '/de/blog/', en: '/en/blog/' }}
+>
+  <article class="section container prose">
+    <p class="placeholder-note">{dateFormatter.format(post.data.date)}</p>
+    <h1>{post.data.title}</h1>
+    <Content />
+    <p><a href={`/${lang}/blog/`}>← {t('cta.backToBlog')}</a></p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,25 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../BaseLayout.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  slug: 'imprint' | 'privacy';
+}
+
+const { lang, slug } = Astro.props;
+const entry = await getEntry('pages', `${slug}-${lang}`);
+if (!entry) throw new Error(`Missing ${slug} content for lang=${lang}`);
+const { title, description } = entry.data as Record<string, string>;
+const { Content } = await render(entry);
+---
+
+<BaseLayout lang={lang} title={title} description={description}>
+  <section class="section container">
+    <h1>{title}</h1>
+    <div class="prose">
+      <Content />
+    </div>
+  </section>
+</BaseLayout>

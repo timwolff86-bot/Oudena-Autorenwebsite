@@ -1,0 +1,27 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../BaseLayout.astro';
+import HeroSection from '../sections/HeroSection.astro';
+import BookSection from '../sections/BookSection.astro';
+import AuthorSection from '../sections/AuthorSection.astro';
+import SampleSection from '../sections/SampleSection.astro';
+import ContactSection from '../sections/ContactSection.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const entry = await getEntry('pages', `home-${lang}`);
+if (!entry) throw new Error(`Missing home content for lang=${lang}`);
+const { title, description } = entry.data as Record<string, string>;
+---
+
+<BaseLayout lang={lang} title={title} description={description}>
+  <HeroSection lang={lang} />
+  <BookSection lang={lang} />
+  <AuthorSection lang={lang} />
+  <SampleSection lang={lang} />
+  <ContactSection lang={lang} />
+</BaseLayout>

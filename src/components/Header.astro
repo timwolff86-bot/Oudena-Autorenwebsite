@@ -1,0 +1,207 @@
+---
+import { useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import LangSwitcher from './LangSwitcher.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Start/Buch/Autor/Leseprobe/Kontakt sind Abschnitte auf der Startseite
+// (Onepager) und werden per Sprungmarke angesprungen; News bleibt eine
+// eigene Unterseite. "section" markiert, welche Nav-Punkte per Scrollspy
+// (siehe Skript unten) aktiv hervorgehoben werden sollen.
+const nav = [
+  { href: `/${lang}/#hero`, key: 'nav.home' as const, section: 'hero' },
+  { href: `/${lang}/#book`, key: 'nav.book' as const, section: 'book' },
+  { href: `/${lang}/#author`, key: 'nav.author' as const, section: 'author' },
+  { href: `/${lang}/#sample`, key: 'nav.sample' as const, section: 'sample' },
+  { href: `/${lang}/blog/`, key: 'nav.blog' as const, section: null },
+  { href: `/${lang}/#contact`, key: 'nav.contact' as const, section: 'contact' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href={`/${lang}/#hero`} class="site-header__brand">
+      Oudena <span class="site-header__subtitle">— Aus der Bahn</span>
+    </a>
+    <button class="site-header__toggle" aria-expanded="false" aria-controls="primary-nav" id="nav-toggle">
+      <span class="visually-hidden">Menü</span>
+      <span aria-hidden="true">☰</span>
+    </button>
+    <div class="site-header__right" id="primary-nav">
+      <nav class="site-header__nav" aria-label="Hauptnavigation">
+        {
+          nav.map((item) => (
+            <a
+              href={item.href}
+              data-section={item.section ?? undefined}
+              aria-current={!item.section && currentPath === item.href ? 'page' : undefined}
+            >
+              {t(item.key)}
+            </a>
+          ))
+        }
+      </nav>
+      <LangSwitcher lang={lang} />
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('primary-nav');
+  toggle?.addEventListener('click', () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    nav?.classList.toggle('is-open');
+  });
+
+  // Nav-Links schließen das mobile Menü nach Klick.
+  nav?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      toggle?.setAttribute('aria-expanded', 'false');
+      nav.classList.remove('is-open');
+    });
+  });
+
+  // Scrollspy: hebt den Nav-Punkt hervor, dessen Abschnitt gerade im
+  // Sichtbereich ist. Existiert nur auf der Startseite (dort haben
+  // Abschnitte die passenden IDs) - auf Blog/Impressum etc. findet der
+  // Observer schlicht keine Ziele und tut nichts.
+  const sectionLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.site-header__nav a[data-section]')
+  );
+  const sections = sectionLinks
+    .map((link) => document.getElementById(link.dataset.section ?? ''))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length > 0) {
+    const setActive = (id: string) => {
+      sectionLinks.forEach((link) => {
+        if (link.dataset.section === id) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setActive(visible[0].target.id);
+        }
+      },
+      {
+        // Ein schmaler horizontaler Streifen knapp unter dem Header
+        // entscheidet, welcher Abschnitt als "aktiv" gilt.
+        rootMargin: '-45% 0px -50% 0px',
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(23, 19, 15, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.85rem;
+  }
+
+  .site-header__brand {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--color-cream);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+
+  .site-header__subtitle {
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  .site-header__toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--color-border);
+    color: var(--color-cream);
+    border-radius: var(--radius);
+    padding: 0.35rem 0.6rem;
+  }
+
+  .site-header__right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .site-header__nav {
+    display: flex;
+    gap: 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  .site-header__nav a {
+    color: var(--color-text);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .site-header__nav a:hover,
+  .site-header__nav a[aria-current='page'] {
+    color: var(--color-accent-strong);
+  }
+
+  @media (max-width: 720px) {
+    .site-header__toggle {
+      display: inline-flex;
+    }
+
+    .site-header__right {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--color-bg-alt);
+      border-bottom: 1px solid var(--color-border);
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 1rem 1.25rem 1.5rem;
+      gap: 1rem;
+      display: none;
+    }
+
+    .site-header__right.is-open {
+      display: flex;
+    }
+
+    .site-header__nav {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+</style>

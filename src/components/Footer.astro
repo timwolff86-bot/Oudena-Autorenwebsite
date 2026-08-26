@@ -1,0 +1,52 @@
+---
+import { useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p>Oudena — Aus der Bahn · Tim Falk · © {year}</p>
+    <nav aria-label="Rechtliches">
+      <a href={`/${lang}/imprint/`}>{t('footer.imprint')}</a>
+      <a href={`/${lang}/privacy/`}>{t('footer.privacy')}</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .site-footer__inner {
+    padding-block: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+
+  .site-footer__inner nav {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .site-footer__inner a {
+    color: var(--color-text-muted);
+  }
+
+  .site-footer__inner a:hover {
+    color: var(--color-accent-strong);
+  }
+</style>

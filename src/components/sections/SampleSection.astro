@@ -1,0 +1,84 @@
+---
+import { getEntry, render } from 'astro:content';
+import { useTranslations } from '../../i18n/utils';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+// Die Leseprobe existiert bislang nur auf Deutsch (Originalsprache des
+// Manuskripts, siehe Briefing Abschnitt 6). Auf der EN-Seite wird der
+// deutsche Text mit einem Hinweis angezeigt.
+const entry = await getEntry('pages', 'sample-de');
+if (!entry) throw new Error('Missing sample-de content');
+const { chapterLabel } = entry.data as Record<string, string>;
+const { Content } = await render(entry);
+const year = new Date().getFullYear();
+---
+
+<section class="section section--alt sample-section" id="sample">
+  <div class="container">
+    <p class="eyebrow">{t('nav.sample')}</p>
+    <h1>{chapterLabel}</h1>
+
+    {
+      lang === 'en' && (
+        <div class="card lang-note">
+          <strong>{t('sample.langNoteTitle')}</strong>
+          <p>{t('sample.langNoteBody')}</p>
+        </div>
+      )
+    }
+
+    <div class="prose prose--serif sample-text">
+      <Content />
+    </div>
+
+    <p class="placeholder-note">{t('sample.copyright', { year })}</p>
+
+    <div class="cta-row">
+      <a class="button button--outline" href="#" aria-disabled="true">{t('cta.downloadPdf')}</a>
+      <a class="button button--outline" href="#" aria-disabled="true">{t('cta.downloadEpub')}</a>
+    </div>
+    <p class="placeholder-note">
+      {
+        lang === 'de'
+          ? '[Platzhalter] PDF/EPUB-Downloads folgen, sobald das Build-Skript aus dem Ausgangstext eingerichtet ist.'
+          : '[Placeholder] PDF/EPUB downloads will follow once the build script from the source text is set up.'
+      }
+    </p>
+  </div>
+</section>
+
+<style>
+  .sample-section {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .lang-note {
+    margin-block: 1.5rem;
+    max-width: 42rem;
+  }
+
+  .sample-text {
+    margin-top: 2rem;
+    font-size: 0.95rem;
+  }
+
+  /* Jeder neue Absatz der Leseprobe bekommt einen leichten Einzug, wie im
+     Buchsatz üblich - nur die Szenen-Überschrift (Name/Ort/Zeit) bleibt
+     davon ausgenommen. :global(), weil der Fließtext über <Content />
+     eingefuegt wird und daher nicht dem Scoping dieser Komponente unterliegt. */
+  .sample-text :global(p) {
+    text-indent: 1.4em;
+  }
+
+  .sample-text :global(.sample-heading) {
+    text-indent: 0;
+    margin-bottom: 1.6em;
+    line-height: 1.5;
+  }
+</style>

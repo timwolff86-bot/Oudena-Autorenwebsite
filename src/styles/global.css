@@ -1,0 +1,260 @@
+/*
+  Farbpalette orientiert am Cover-Entwurf (Rost/Terrakotta + Anthrazit +
+  Creme + gedecktes Cyan als funktionaler Akzent). Sobald das finale Cover
+  eingebunden ist, Werte ggf. per Farbpipette feinjustieren.
+*/
+:root {
+  --color-bg: #17130f;
+  --color-bg-alt: #211a15;
+  --color-surface: #2a2019;
+  --color-rust: #a8502c;
+  --color-rust-deep: #7c3b22;
+  --color-cream: #f2e8d8;
+  --color-text: #e7ded0;
+  --color-text-muted: #b3a692;
+  --color-accent: #6fb8b3;
+  --color-accent-strong: #8fd6d0;
+  --color-border: #3c2f24;
+
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Literata', Georgia, 'Times New Roman', serif;
+
+  --content-max-width: 72rem;
+  --radius: 0.25rem;
+  --header-height: 88px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--color-cream);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 4vw + 1rem, 3.75rem);
+}
+
+h2 {
+  font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--color-accent-strong);
+}
+
+a:hover {
+  color: var(--color-accent);
+}
+
+.container {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.section {
+  padding-block: clamp(3.5rem, 9vw, 7.5rem);
+}
+
+.section--rust {
+  background: linear-gradient(180deg, var(--color-rust) 0%, var(--color-rust-deep) 100%);
+  color: var(--color-cream);
+}
+
+.section--alt {
+  background: var(--color-bg-alt);
+}
+
+.section--rust h1,
+.section--rust h2,
+.section--rust p {
+  color: var(--color-cream);
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  color: var(--color-accent-strong);
+}
+
+.section--rust .eyebrow {
+  color: var(--color-cream);
+  opacity: 0.75;
+}
+
+.lede {
+  font-size: 1.15rem;
+  color: var(--color-text-muted);
+  max-width: 42rem;
+}
+
+.section--rust .lede {
+  color: var(--color-cream);
+  opacity: 0.9;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.button--primary {
+  background: var(--color-accent);
+  color: #0f1a19;
+}
+
+.button--primary:hover {
+  background: var(--color-accent-strong);
+  color: #0f1a19;
+}
+
+.button--outline {
+  border-color: var(--color-cream);
+  color: var(--color-cream);
+  background: transparent;
+}
+
+.button--outline:hover {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.prose {
+  max-width: 42rem;
+  font-family: var(--font-body);
+}
+
+.prose--serif {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+}
+
+.prose h2 {
+  margin-top: 2.5rem;
+}
+
+.prose p {
+  margin-block: 1.25em;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent-strong);
+  border-radius: 999px;
+  font-family: var(--font-display);
+}
+
+.placeholder-note {
+  color: var(--color-text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--color-accent);
+  color: #0f1a19;
+  padding: 0.5rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}

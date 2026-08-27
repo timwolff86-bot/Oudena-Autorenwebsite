@@ -1,0 +1,139 @@
+---
+// Dauerhaft sichtbarer, schmaler Streifen direkt unter dem Header mit
+// Rückwärtszähler bis zum Erscheinungstermin + Vorbestell-CTA.
+// position:fixed (nicht sticky) direkt unter dem Header, über die volle
+// Breite - dadurch keine Kollision mit Nav/Sprachumschalter oder der
+// Hero-Überschrift, auf jeder Bildschirmgröße. Wird in BaseLayout
+// eingebunden, erscheint also auf jeder Seite. Nicht schließbar.
+import { getEntry } from 'astro:content';
+import { useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const entry = await getEntry('pages', `book-${lang}`);
+if (!entry) throw new Error(`Missing book content for lang=${lang}`);
+const { releaseDate } = entry.data as Record<string, string>;
+
+// Deutschland liegt im November in der Normalzeit (CET, UTC+1) – die
+// Zeitumstellung endet immer am letzten Sonntag im Oktober.
+const targetDate = new Date(`${releaseDate}T00:00:00+01:00`);
+const diffMs = targetDate.getTime() - Date.now();
+const isReleased = diffMs <= 0;
+const initialDays = Math.max(0, Math.ceil(diffMs / 86_400_000));
+---
+
+<div class="countdown-bar">
+  <a href="#contact" class="countdown-bar__link" data-target={targetDate.toISOString()}>
+    <span class="countdown-bar__counting" style={isReleased ? 'display:none' : undefined}>
+      {lang === 'de' ? 'Noch ' : ''}<strong data-unit="days">{initialDays}</strong>{' '}
+      {t('countdown.days')}{' '}
+      {lang === 'de' ? 'bis zur Veröffentlichung' : 'until release'}
+    </span>
+    <span class="countdown-bar__released" style={isReleased ? undefined : 'display:none'}>
+      {t('countdown.released')}
+    </span>
+    <span class="countdown-bar__sep" aria-hidden="true">·</span>
+    <span class="countdown-bar__cta">{t('cta.preorder')}</span>
+  </a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.countdown-bar__link').forEach((el) => {
+    const target = new Date(el.dataset.target ?? '').getTime();
+    const counting = el.querySelector<HTMLElement>('.countdown-bar__counting');
+    const released = el.querySelector<HTMLElement>('.countdown-bar__released');
+    const daysEl = el.querySelector<HTMLElement>('[data-unit="days"]');
+
+    const tick = () => {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        counting?.style.setProperty('display', 'none');
+        released?.style.removeProperty('display');
+        window.clearInterval(intervalId);
+        return;
+      }
+      if (daysEl) daysEl.textContent = String(Math.max(0, Math.ceil(diff / 86_400_000)));
+    };
+
+    // Tagesgenau reicht - eine Aktualisierung pro Minute statt pro Sekunde,
+    // damit ein dauerhaft eingeblendetes Widget nicht unnötig Akku kostet.
+    const intervalId = window.setInterval(tick, 60_000);
+    tick();
+  });
+
+  // Der Streifen ist fixiert und liegt daher außerhalb des normalen
+  // Dokumentflusses - <main> bekommt per CSS-Variable passenden Abstand
+  // oben, damit nichts darunter verschwindet. Ebenso wird die eigene
+  // "top"-Position live an die tatsächliche Header-Höhe gekoppelt statt an
+  // die CSS-Variable --header-height, die vom real gerenderten Header
+  // leicht abweichen kann (führte sonst zu einer sichtbaren Lücke).
+  const bar = document.querySelector<HTMLElement>('.countdown-bar');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (bar) {
+    const syncPosition = () => {
+      if (header) bar.style.top = `${header.offsetHeight}px`;
+      document.documentElement.style.setProperty('--countdown-bar-height', `${bar.offsetHeight}px`);
+    };
+    syncPosition();
+    window.addEventListener('resize', syncPosition);
+  }
+</script>
+
+<style>
+  .countdown-bar {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    z-index: 45;
+    background: var(--color-bg-alt);
+    border-bottom: 1px solid var(--color-border);
+    text-align: center;
+  }
+
+  .countdown-bar__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.4rem;
+    width: 100%;
+    padding: 0.45rem 1rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    text-decoration: none;
+  }
+
+  .countdown-bar__link:hover .countdown-bar__cta {
+    color: var(--color-accent);
+  }
+
+  .countdown-bar strong {
+    color: var(--color-rust);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+  }
+
+  .countdown-bar__sep {
+    opacity: 0.5;
+  }
+
+  .countdown-bar__cta {
+    font-weight: 600;
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 480px) {
+    .countdown-bar__link {
+      font-size: 0.7rem;
+      padding: 0.4rem 0.75rem;
+    }
+  }
+</style>

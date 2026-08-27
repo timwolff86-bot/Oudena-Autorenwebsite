@@ -2,7 +2,7 @@
 lang: de
 title: "Leseprobe – Kapitel 1"
 description: "Leseprobe zu Oudena – Aus der Bahn, Kapitel 1."
-chapterLabel: "Kapitel 1"
+sampleHeading: "Die ersten 4 Kapitel – kostenlos"
 ---
 
 <p class="sample-heading"><strong>Dr. Leyla Rahman</strong><br>

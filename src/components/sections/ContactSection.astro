@@ -26,8 +26,15 @@ const { Content } = await render(entry);
         <p><strong>{email}</strong></p>
       </div>
 
-      <div class="card">
-        <h2>{t('newsletter.formTitle')}</h2>
+      <div class="card newsletter-card">
+        <h3>{t('newsletter.formTitle')}</h3>
+        <p>
+          {
+            lang === 'de'
+              ? 'Erfahre, wenn es etwas Neues rund um Oudena gibt.'
+              : "Find out whenever there's something new about Oudena."
+          }
+        </p>
         <!--
           Reine UI, kein Backend. Die onsubmit-Funktion ist bewusst isoliert,
           damit spaeter (Mailchimp/Buttondown o.ae.) hier eingehaengt werden
@@ -44,7 +51,6 @@ const { Content } = await render(entry);
           />
           <button type="submit" class="button button--primary">{t('newsletter.submit')}</button>
         </form>
-        <p class="placeholder-note">{t('newsletter.disclaimer')}</p>
       </div>
     </div>
   </div>
@@ -79,6 +85,22 @@ const { Content } = await render(entry);
     align-items: start;
   }
 
+  .newsletter-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .newsletter-card h3 {
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .newsletter-card > p {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
   .newsletter-form {
     display: flex;
     flex-direction: column;
@@ -92,5 +114,10 @@ const { Content } = await render(entry);
     border: 1px solid var(--color-border);
     background: var(--color-bg);
     color: var(--color-text);
+  }
+
+  .newsletter-form .button {
+    width: 100%;
+    justify-content: center;
   }
 </style>

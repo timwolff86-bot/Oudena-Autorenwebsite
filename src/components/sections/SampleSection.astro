@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { useTranslations } from '../../i18n/utils';
 import type { Lang } from '../../i18n/ui';
 
@@ -10,19 +10,32 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 // Die Leseprobe existiert bislang nur auf Deutsch (Originalsprache des
-// Manuskripts, siehe Briefing Abschnitt 6). Auf der EN-Seite wird der
-// deutsche Text mit einem Hinweis angezeigt.
+// Manuskripts, siehe Briefing Abschnitt 6). Auf der EN-Seite gilt der
+// Sprachhinweis unten entsprechend auch für den Download.
 const entry = await getEntry('pages', 'sample-de');
 if (!entry) throw new Error('Missing sample-de content');
-const { chapterLabel } = entry.data as Record<string, string>;
-const { Content } = await render(entry);
+const { sampleHeading } = entry.data as Record<string, string>;
 const year = new Date().getFullYear();
+
+// Dateien liegen in public/downloads/ - Dateiname muss exakt uebereinstimmen.
+const pdfFilename = 'Oudena - Aus der Bahn - Leseprobe.pdf';
+const epubFilename = 'Oudena - Aus der Bahn _Leseprobe - Tim Falk.epub';
+const pdfHref = `/downloads/${encodeURIComponent(pdfFilename)}`;
+const epubHref = `/downloads/${encodeURIComponent(epubFilename)}`;
 ---
 
 <section class="section section--alt sample-section" id="sample">
   <div class="container">
     <p class="eyebrow">{t('nav.sample')}</p>
-    <h1>{chapterLabel}</h1>
+    <h1>{sampleHeading}</h1>
+
+    <p class="sample-teaser">
+      {
+        lang === 'de'
+          ? 'Lust mal reinzulesen? Lade dir die ersten vier Kapitel von „Oudena – Aus der Bahn“ kostenlos herunter und lies in Ruhe weiter – als PDF oder EPUB, ganz ohne Anmeldung.'
+          : 'Want more? Download the first four chapters of "Oudena – Off Course" for free and keep reading at your own pace – as PDF or EPUB, no sign-up required.'
+      }
+    </p>
 
     {
       lang === 'en' && (
@@ -33,23 +46,46 @@ const year = new Date().getFullYear();
       )
     }
 
-    <div class="prose prose--serif sample-text">
-      <Content />
-    </div>
+    <div class="download-block">
+      <div class="grid grid--2 download-grid">
+        <div class="card download-card">
+          <h3>PDF</h3>
+          <p>
+            {
+              lang === 'de'
+                ? 'Behält das Layout bei – ideal zum Ausdrucken oder Lesen am Bildschirm.'
+                : 'Keeps the layout intact – ideal for printing or reading on screen.'
+            }
+          </p>
+          <a class="button button--outline" href={pdfHref} download={pdfFilename}>{t('cta.downloadPdf')}</a>
+        </div>
+        <div class="card download-card">
+          <h3>EPUB</h3>
+          <p>
+            {
+              lang === 'de'
+                ? 'Passt sich an jede Bildschirmgröße an – für die meisten E-Reader (Kobo, Tolino, PocketBook) und Lese-Apps.'
+                : 'Adapts to any screen size – works with most e-readers (Kobo, Tolino, PocketBook) and reading apps.'
+            }
+          </p>
+          <a class="button button--outline" href={epubHref} download={epubFilename}>{t('cta.downloadEpub')}</a>
+        </div>
+      </div>
 
-    <p class="placeholder-note">{t('sample.copyright', { year })}</p>
+      <p class="kindle-note">
+        <strong>{lang === 'de' ? 'Kindle-Besitzer:' : 'Kindle owners:'}</strong>{' '}
+        {
+          lang === 'de'
+            ? 'Schickt die EPUB oder PDF per „An Kindle senden“ an eure persönliche Kindle-Mail-Adresse – Amazon wandelt sie automatisch um und liefert sie drahtlos aufs Gerät, kein Kabel nötig.'
+            : 'Email the EPUB or PDF to your personal Kindle address using "Send to Kindle" – Amazon converts it automatically and delivers it wirelessly, no cable required.'
+        }{' '}
+        <a href="https://www.amazon.de/sendtokindle" target="_blank" rel="noopener noreferrer">
+          {lang === 'de' ? 'Mehr zu „An Kindle senden“' : 'More on Send to Kindle'}
+        </a>
+      </p>
 
-    <div class="cta-row">
-      <a class="button button--outline" href="#" aria-disabled="true">{t('cta.downloadPdf')}</a>
-      <a class="button button--outline" href="#" aria-disabled="true">{t('cta.downloadEpub')}</a>
+      <p class="placeholder-note">{t('sample.copyright', { year })}</p>
     </div>
-    <p class="placeholder-note">
-      {
-        lang === 'de'
-          ? '[Platzhalter] PDF/EPUB-Downloads folgen, sobald das Build-Skript aus dem Ausgangstext eingerichtet ist.'
-          : '[Placeholder] PDF/EPUB downloads will follow once the build script from the source text is set up.'
-      }
-    </p>
   </div>
 </section>
 
@@ -58,27 +94,52 @@ const year = new Date().getFullYear();
     scroll-margin-top: var(--header-height);
   }
 
+  .sample-teaser {
+    margin-top: 1rem;
+    max-width: 42rem;
+    font-size: 1.05rem;
+    color: var(--color-cream);
+  }
+
   .lang-note {
     margin-block: 1.5rem;
     max-width: 42rem;
   }
 
-  .sample-text {
+  .download-block {
     margin-top: 2rem;
-    font-size: 0.95rem;
+    max-width: 42rem;
   }
 
-  /* Jeder neue Absatz der Leseprobe bekommt einen leichten Einzug, wie im
-     Buchsatz üblich - nur die Szenen-Überschrift (Name/Ort/Zeit) bleibt
-     davon ausgenommen. :global(), weil der Fließtext über <Content />
-     eingefuegt wird und daher nicht dem Scoping dieser Komponente unterliegt. */
-  .sample-text :global(p) {
-    text-indent: 1.4em;
+  .download-grid {
+    gap: 1rem;
   }
 
-  .sample-text :global(.sample-heading) {
-    text-indent: 0;
-    margin-bottom: 1.6em;
-    line-height: 1.5;
+  .download-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .download-card h3 {
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .download-card p {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin: 0 0 1rem;
+  }
+
+  .download-card .button {
+    margin-top: auto;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .kindle-note {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
   }
 </style>

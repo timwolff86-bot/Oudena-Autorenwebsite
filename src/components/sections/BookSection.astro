@@ -12,23 +12,25 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const entry = await getEntry('pages', `book-${lang}`);
 if (!entry) throw new Error(`Missing book content for lang=${lang}`);
-const { status } = entry.data as Record<string, string>;
+const { tone } = entry.data as Record<string, string>;
 const { Content } = await render(entry);
 ---
 
 <section class="section section--alt book-section" id="book">
   <div class="container">
-    <p class="eyebrow">{lang === 'de' ? 'Das Buch' : 'The Book'}</p>
-    <h1>Oudena — {lang === 'de' ? 'Aus der Bahn' : 'Off Course'}</h1>
-    <p class="badge">{t('status.label')}: {status}</p>
-
     <div class="grid grid--2 book-layout">
       <div class="prose">
+        <p class="eyebrow">{lang === 'de' ? 'Das Buch' : 'The Book'}</p>
+        <h2>{lang === 'de' ? 'Worum es geht' : "What it's about"}</h2>
+        {tone && <p class="tone-lede">{tone}</p>}
         <Content />
+        <div class="cta-row">
+          <a class="button button--primary" href="#sample">{t('cta.sample')}</a>
+        </div>
       </div>
       <aside>
         <img
-          src="/images/cover.jpg"
+          src="/images/cover.png"
           alt={lang === 'de' ? 'Buchcover „Oudena – Aus der Bahn“ von Tim Falk' : 'Book cover "Oudena – Aus der Bahn" by Tim Falk'}
           class="cover-image"
           width="1054"
@@ -37,21 +39,91 @@ const { Content } = await render(entry);
         <BlueprintMotif variant="trajectory" class="book-motif" />
       </aside>
     </div>
-
-    <div class="cta-row">
-      <a class="button button--primary" href="#sample">{t('cta.sample')}</a>
-    </div>
   </div>
 </section>
 
 <style>
   .book-section {
     scroll-margin-top: var(--header-height);
+    background-color: var(--color-bg-alt);
+    background-image:
+      linear-gradient(to bottom, var(--color-bg) 0%, transparent 220px),
+      url('/images/background.jpg');
+    background-repeat: no-repeat, no-repeat;
+    background-position: top center, bottom center;
+    background-size: 100% 100%, 100% auto;
+  }
+
+  /* Ab Tablet-quer/kleinem Desktop: breiteres Hintergrundbild ohne festen
+     unteren Ankerpunkt, daher volldeckend statt an der Kante ausgerichtet. */
+  @media (min-width: 900px) {
+    .book-section {
+      background-image:
+        linear-gradient(to bottom, var(--color-bg) 0%, transparent 220px),
+        url('/images/background_quer.jpg');
+      background-position: top center, center center;
+      background-size: 100% 100%, cover;
+    }
   }
 
   .book-layout {
-    margin-top: 2rem;
     align-items: start;
+  }
+
+  .book-layout .prose {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .book-layout .prose :global(ul) {
+    list-style: none;
+    margin: 1.5em 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  .book-layout .prose :global(li) {
+    position: relative;
+    padding-left: 1.4em;
+  }
+
+  .book-layout .prose :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.65em;
+    height: 2px;
+    background: var(--color-cream);
+    opacity: 0.55;
+  }
+
+  .book-layout .prose :global(p:last-of-type) {
+    margin-top: 1.75em;
+    padding-top: 1.25em;
+    border-top: 1px solid rgba(242, 232, 216, 0.15);
+    font-weight: 600;
+  }
+
+  .book-layout .prose .eyebrow {
+    margin: 0 0 0.5rem;
+  }
+
+  .book-layout .prose h2 {
+    margin-top: 0.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .tone-lede {
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--color-cream);
+    border-left: 3px solid var(--color-cream);
+    padding-left: 1rem;
+    margin: 0 0 1.5rem;
   }
 
   .book-motif {
@@ -64,6 +136,11 @@ const { Content } = await render(entry);
     width: 100%;
     height: auto;
     border-radius: var(--radius);
-    border: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 560px) {
+    .book-layout aside {
+      order: -1;
+    }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 import Header from './Header.astro';
 import Footer from './Footer.astro';
+import HeaderCountdown from './HeaderCountdown.astro';
 import '../styles/global.css';
 import type { Lang } from '../i18n/ui';
 import { getAlternateUrl } from '../i18n/utils';
@@ -55,9 +56,18 @@ const siteName = 'Oudena — Aus der Bahn';
   <body>
     <a href="#main" class="skip-link">Zum Inhalt springen / Skip to content</a>
     <Header lang={lang} />
+    <HeaderCountdown lang={lang} />
     <main id="main">
       <slot />
     </main>
     <Footer lang={lang} />
   </body>
 </html>
+
+<style>
+  /* Kompensiert den fixierten Countdown-Streifen unter dem Header (siehe
+     HeaderCountdown.astro), damit er den Seiteninhalt nicht überdeckt. */
+  main {
+    padding-top: var(--countdown-bar-height);
+  }
+</style>

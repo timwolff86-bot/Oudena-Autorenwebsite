@@ -2,14 +2,19 @@
 lang: de
 title: "Über den Autor"
 description: "Tim Falk, Autor von Oudena – Aus der Bahn: Kurzbiografie und Presse-/Verlagskontakt."
-pressContact: "[Platzhalter: presse@[domain].de – von Tim final einzutragen]"
 ---
 
-[Platzhaltertext – von Tim final zu ersetzen]
+Tim Falk lebt und schreibt in Ostwestfalen. Die Leidenschaft für packende
+Geschichten begleitet ihn schon sein Leben lang. Mit „Oudena – Aus der
+Bahn" präsentiert er nun seinen Debütroman, in dem er reale astronomische
+Phänomene geschickt mit einem global angelegten Spannungsbogen verwebt.
+Das Buch markiert den Auftakt einer mehrteiligen Reihe rund um das
+geheimnisvolle Himmelsphänomen.
 
-Tim Falk lebt und schreibt in [Ort]. "Oudena – Aus der Bahn" ist sein erster
-Roman, in dem er reale astronomische Phänomene mit einem global angelegten
-Spannungsplot verbindet. Vor dem Schreiben beschäftigte er sich mit
-[Hintergrund/Beruf/Interessen — von Tim zu ergänzen].
+Seine beruflichen Wurzeln liegen im Marketing, wo er sich ebenfalls ganz
+dem wirkungsvollen Storytelling verschrieben hat. Wenn er nicht gerade an
+neuen Buchseiten feilt, genießt er die Zeit mit seiner Familie, tankt
+Kraft in den Bergen und am Meer oder fiebert auf der Tribüne seines
+lokalen Fußballvereins mit.
 
 Kontakt für Presse, Verlage und Leser*innen: siehe [Kontaktbereich](#contact).

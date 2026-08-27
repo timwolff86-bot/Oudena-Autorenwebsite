@@ -1,6 +1,5 @@
 ---
 import { getEntry } from 'astro:content';
-import BlueprintMotif from '../BlueprintMotif.astro';
 import { useTranslations } from '../../i18n/utils';
 import type { Lang } from '../../i18n/ui';
 
@@ -12,7 +11,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const entry = await getEntry('pages', `home-${lang}`);
 if (!entry) throw new Error(`Missing home content for lang=${lang}`);
-const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
+const { tagline, teaser } = entry.data as Record<string, string>;
 ---
 
 <section class="hero" id="hero">
@@ -21,13 +20,18 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     muted
     loop
     playsinline
-    poster="/images/cover.jpg"
+    poster="/images/cover.png"
   >
     <source src="/videos/hero-loop.mp4" type="video/mp4" />
   </video>
   <div class="hero__overlay" aria-hidden="true"></div>
-  <BlueprintMotif variant="orbit" class="hero__motif" />
-  <div class="container hero__content">
+  <img
+    class="hero__motif"
+    src="/images/hero-drawings.png"
+    alt=""
+    aria-hidden="true"
+  />
+  <div class="hero__content">
     <p class="eyebrow">{lang === 'de' ? 'Science-Fiction-Roman' : 'Science Fiction Novel'}</p>
     <h1>Oudena — {lang === 'de' ? 'Aus der Bahn' : 'Off Course'}</h1>
     <p class="hero__tagline">{tagline}</p>
@@ -55,25 +59,6 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
   syncMotion();
   reduceMotionQuery.addEventListener('change', syncMotion);
 </script>
-
-<section class="section container">
-  <div class="grid grid--2 home-intro">
-    <div>
-      <img
-        src="/images/cover.jpg"
-        alt={lang === 'de' ? 'Buchcover „Oudena – Aus der Bahn“ von Tim Falk' : 'Book cover "Oudena – Aus der Bahn" by Tim Falk'}
-        class="cover-image"
-        width="1054"
-        height="1492"
-      />
-    </div>
-    <div class="card">
-      <h2>{lang === 'de' ? 'Über den Autor' : 'About the author'}</h2>
-      <p>{authorTeaser}</p>
-      <a href="#author">{t('home.authorTeaserLink')} →</a>
-    </div>
-  </div>
-</section>
 
 <style>
   .hero {
@@ -114,7 +99,7 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     inset: 0;
     width: 100%;
     height: 100%;
-    color: var(--color-cream);
+    object-fit: contain;
     opacity: 0.35;
     pointer-events: none;
     z-index: 1;
@@ -124,7 +109,11 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     position: relative;
     z-index: 2;
     width: 100%;
+    max-width: 44rem;
+    margin-inline-start: max(1.25rem, calc((100% - var(--content-max-width)) / 2 + 1.25rem));
+    margin-inline-end: 1.25rem;
     padding-block: clamp(2.5rem, 8vw, 5rem);
+    text-align: left;
   }
 
   .hero__tagline {
@@ -159,15 +148,4 @@ const { tagline, teaser, authorTeaser } = entry.data as Record<string, string>;
     }
   }
 
-
-  .home-intro {
-    align-items: stretch;
-  }
-
-  .cover-image {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius);
-    border: 1px solid var(--color-border);
-  }
 </style>

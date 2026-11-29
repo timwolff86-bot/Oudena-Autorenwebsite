@@ -1,6 +1,5 @@
 ---
 import { getEntry, render } from 'astro:content';
-import { useTranslations } from '../../i18n/utils';
 import type { Lang } from '../../i18n/ui';
 
 interface Props {
@@ -8,41 +7,28 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const t = useTranslations(lang);
 const entry = await getEntry('pages', `author-${lang}`);
 if (!entry) throw new Error(`Missing author content for lang=${lang}`);
 const { Content } = await render(entry);
 
-// [Platzhalter – von Tim final einzutragen] echten Instagram-Handle
-// eintragen, sobald bekannt.
-const instagramUrl = 'https://instagram.com/[handle]';
 ---
 
 <section class="section author-section section--surface" id="author">
   <div class="container">
     <p class="eyebrow">{lang === 'de' ? 'Über den Autor' : 'About the Author'}</p>
-    <h1>Tim Falk</h1>
+    <h2>Tim Falk</h2>
 
     <div class="grid grid--2 author-layout">
       <img
         src="/images/author.jpg"
-        alt="Tim Falk, Autor von Oudena – Aus der Bahn"
+        alt="Tim Falk"
+        loading="lazy"
         class="author-image"
         width="1183"
         height="1577"
       />
       <div class="prose">
         <Content />
-        <div class="cta-row">
-          <a class="button button--outline" href={instagramUrl} target="_blank" rel="noopener noreferrer">
-            <svg class="instagram-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
-              <circle cx="12" cy="12" r="4"></circle>
-              <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none"></circle>
-            </svg>
-            {t('cta.instagram')}
-          </a>
-        </div>
       </div>
     </div>
   </div>
@@ -70,8 +56,4 @@ const instagramUrl = 'https://instagram.com/[handle]';
     border-radius: var(--radius);
   }
 
-  .instagram-icon {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
 </style>

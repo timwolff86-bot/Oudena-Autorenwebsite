@@ -14,7 +14,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <p>Oudena — Aus der Bahn · Tim Falk · © {year}</p>
-    <nav aria-label="Rechtliches">
+    <nav aria-label={lang === 'de' ? 'Rechtliches' : 'Legal'}>
       <a href={`/${lang}/imprint/`}>{t('footer.imprint')}</a>
       <a href={`/${lang}/privacy/`}>{t('footer.privacy')}</a>
     </nav>

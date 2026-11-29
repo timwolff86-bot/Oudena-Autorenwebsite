@@ -5,9 +5,10 @@ import LangSwitcher from './LangSwitcher.astro';
 
 interface Props {
   lang: Lang;
+  alternatePaths?: Partial<Record<Lang, string>>;
 }
 
-const { lang } = Astro.props;
+const { lang, alternatePaths } = Astro.props;
 const t = useTranslations(lang);
 
 // Start/Buch/Autor/Leseprobe/Kontakt sind Abschnitte auf der Startseite
@@ -32,11 +33,11 @@ const currentPath = Astro.url.pathname;
       Oudena <span class="site-header__subtitle">— Aus der Bahn</span>
     </a>
     <button class="site-header__toggle" aria-expanded="false" aria-controls="primary-nav" id="nav-toggle">
-      <span class="visually-hidden">Menü</span>
+      <span class="visually-hidden">{lang === 'de' ? 'Menü' : 'Menu'}</span>
       <span aria-hidden="true">☰</span>
     </button>
     <div class="site-header__right" id="primary-nav">
-      <nav class="site-header__nav" aria-label="Hauptnavigation">
+      <nav class="site-header__nav" aria-label={lang === 'de' ? 'Hauptnavigation' : 'Main navigation'}>
         {
           nav.map((item) => (
             <a
@@ -49,7 +50,7 @@ const currentPath = Astro.url.pathname;
           ))
         }
       </nav>
-      <LangSwitcher lang={lang} />
+      <LangSwitcher lang={lang} alternatePaths={alternatePaths} />
     </div>
   </div>
 </header>
@@ -61,6 +62,14 @@ const currentPath = Astro.url.pathname;
     const expanded = toggle.getAttribute('aria-expanded') === 'true';
     toggle.setAttribute('aria-expanded', String(!expanded));
     nav?.classList.toggle('is-open');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      toggle.setAttribute('aria-expanded', 'false');
+      nav?.classList.remove('is-open');
+      toggle.focus();
+    }
   });
 
   // Nav-Links schließen das mobile Menü nach Klick.
@@ -86,7 +95,7 @@ const currentPath = Astro.url.pathname;
     const setActive = (id: string) => {
       sectionLinks.forEach((link) => {
         if (link.dataset.section === id) {
-          link.setAttribute('aria-current', 'page');
+          link.setAttribute('aria-current', 'location');
         } else {
           link.removeAttribute('aria-current');
         }
@@ -172,11 +181,11 @@ const currentPath = Astro.url.pathname;
   }
 
   .site-header__nav a:hover,
-  .site-header__nav a[aria-current='page'] {
+  .site-header__nav a[aria-current] {
     color: var(--color-accent-strong);
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 60rem) {
     .site-header__toggle {
       display: inline-flex;
     }

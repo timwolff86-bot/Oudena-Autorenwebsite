@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../BaseLayout.astro';
 import { useTranslations } from '../../i18n/utils';
@@ -12,6 +12,14 @@ interface Props {
 
 const { lang, post } = Astro.props;
 const t = useTranslations(lang);
+const otherLang = lang === 'de' ? 'en' : 'de';
+const [translation] = post.data.translationKey
+  ? await getCollection('blog', ({ data }) => data.lang === otherLang && !data.draft && data.translationKey === post.data.translationKey)
+  : [];
+const alternatePaths = {
+  [lang]: Astro.url.pathname,
+  [otherLang]: translation && `/${otherLang}/blog/${translation.id.replace(/-(de|en)$/, '')}/`,
+};
 const { Content } = await render(post);
 const dateFormatter = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
   year: 'numeric',
@@ -24,7 +32,7 @@ const dateFormatter = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US',
   lang={lang}
   title={post.data.title}
   description={post.data.excerpt}
-  alternatePaths={{ de: '/de/blog/', en: '/en/blog/' }}
+  alternatePaths={alternatePaths}
 >
   <article class="section container prose">
     <p class="placeholder-note">{dateFormatter.format(post.data.date)}</p>

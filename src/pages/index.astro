@@ -8,7 +8,7 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0; url=/de/" />
+    <noscript><meta http-equiv="refresh" content="0; url=/de/" /></noscript>
     <title>Oudena — Aus der Bahn</title>
   </head>
   <body>
@@ -24,7 +24,7 @@
       } catch {
         // ignore
       }
-      window.location.replace(`/${stored ?? preferred}/`);
+      window.location.replace(`/${stored === 'en' || stored === 'de' ? stored : preferred}/`);
     </script>
   </body>
 </html>

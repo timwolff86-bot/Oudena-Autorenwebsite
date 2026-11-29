@@ -14,14 +14,14 @@ interface Props {
   // Fuer Seiten ohne 1:1-Uebersetzungs-Pendant (z.B. einzelne Blogbeitraege,
   // die es nur in einer Sprache gibt): alternative hreflang-Ziele explizit
   // ueberschreiben, statt den Pfad blind auf die andere Sprache zu mappen.
-  alternatePaths?: { de: string; en: string };
+  alternatePaths?: { de?: string; en?: string };
 }
 
 const { lang, title, description, ogImage = '/images/og-cover.jpg', alternatePaths } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const alternateDe = new URL(alternatePaths?.de ?? getAlternateUrl(Astro.url.pathname, 'de'), Astro.site);
-const alternateEn = new URL(alternatePaths?.en ?? getAlternateUrl(Astro.url.pathname, 'en'), Astro.site);
+const site = Astro.site;
+const alternateDe = alternatePaths ? alternatePaths.de : getAlternateUrl(Astro.url.pathname, 'de');
+const alternateEn = alternatePaths ? alternatePaths.en : getAlternateUrl(Astro.url.pathname, 'en');
 const siteName = 'Oudena — Aus der Bahn';
 ---
 
@@ -30,17 +30,17 @@ const siteName = 'Oudena — Aus der Bahn';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} · {siteName}</title>
+    <title>{Astro.url.pathname === `/${lang}/` ? title : `${title} · ${siteName}`}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="de" href={alternateDe} />
-    <link rel="alternate" hreflang="en" href={alternateEn} />
-    <link rel="alternate" hreflang="x-default" href={alternateDe} />
+    {site && <link rel="canonical" href={new URL(Astro.url.pathname, site)} />}
+    {site && alternateDe && <link rel="alternate" hreflang="de" href={new URL(alternateDe, site)} />}
+    {site && alternateEn && <link rel="alternate" hreflang="en" href={new URL(alternateEn, site)} />}
+    {site && alternateDe && <link rel="alternate" hreflang="x-default" href={new URL(alternateDe, site)} />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    {site && <meta property="og:image" content={new URL(ogImage, site)} />}
     <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -54,8 +54,8 @@ const siteName = 'Oudena — Aus der Bahn';
     />
   </head>
   <body>
-    <a href="#main" class="skip-link">Zum Inhalt springen / Skip to content</a>
-    <Header lang={lang} />
+    <a href="#main" class="skip-link">{lang === 'de' ? 'Zum Inhalt springen' : 'Skip to content'}</a>
+    <Header lang={lang} alternatePaths={alternatePaths} />
     <HeaderCountdown lang={lang} />
     <main id="main">
       <slot />
@@ -63,11 +63,3 @@ const siteName = 'Oudena — Aus der Bahn';
     <Footer lang={lang} />
   </body>
 </html>
-
-<style>
-  /* Kompensiert den fixierten Countdown-Streifen unter dem Header (siehe
-     HeaderCountdown.astro), damit er den Seiteninhalt nicht überdeckt. */
-  main {
-    padding-top: var(--countdown-bar-height);
-  }
-</style>

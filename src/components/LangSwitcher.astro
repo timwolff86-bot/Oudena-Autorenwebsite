@@ -4,9 +4,10 @@ import { getAlternateUrl } from '../i18n/utils';
 
 interface Props {
   lang: Lang;
+  alternatePaths?: Partial<Record<Lang, string>>;
 }
 
-const { lang } = Astro.props;
+const { lang, alternatePaths } = Astro.props;
 const pathname = Astro.url.pathname;
 ---
 
@@ -14,7 +15,7 @@ const pathname = Astro.url.pathname;
   {
     (Object.keys(languages) as Lang[]).map((code) => (
       <a
-        href={getAlternateUrl(pathname, code)}
+        href={alternatePaths ? alternatePaths[code] ?? `/${code}/blog/` : getAlternateUrl(pathname, code)}
         class:list={['lang-switcher__link', { 'is-active': code === lang }]}
         aria-current={code === lang ? 'true' : undefined}
         data-set-lang={code}

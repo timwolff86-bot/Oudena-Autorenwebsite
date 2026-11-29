@@ -23,10 +23,6 @@
   --content-max-width: 72rem;
   --radius: 0.25rem;
   --header-height: 88px;
-  /* Fallback-Schätzung für die Höhe des Countdown-Streifens unter dem
-     Header (siehe HeaderCountdown.astro); wird per JS auf den tatsächlich
-     gerenderten Wert korrigiert, sobald die Seite geladen ist. */
-  --countdown-bar-height: 44px;
 }
 
 html {

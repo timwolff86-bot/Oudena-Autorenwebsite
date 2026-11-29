@@ -11,14 +11,6 @@ lassen. Diese Vorlage ersetzt keine rechtliche Beratung.]
 
 [Platzhalter – Name und Kontaktdaten]
 
-## Newsletter
-
-Das Newsletter-Formular auf dieser Website ist aktuell **nicht** mit einem
-Versanddienst verbunden. Es werden derzeit keine E-Mail-Adressen
-gespeichert oder verarbeitet. Sobald ein Versanddienst (z. B. Mailchimp
-oder Buttondown) angebunden wird, muss dieser Abschnitt entsprechend
-aktualisiert werden.
-
 ## Hosting & Server-Logfiles
 
 [Platzhalter – abhängig vom finalen Hosting-Anbieter zu ergänzen.]

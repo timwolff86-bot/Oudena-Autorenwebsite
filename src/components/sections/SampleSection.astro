@@ -27,7 +27,7 @@ const epubHref = `/downloads/${encodeURIComponent(epubFilename)}`;
 <section class="section section--alt sample-section" id="sample">
   <div class="container">
     <p class="eyebrow">{t('nav.sample')}</p>
-    <h1>{sampleHeading}</h1>
+    <h2>{lang === 'de' ? sampleHeading : 'The first four chapters'}</h2>
 
     <p class="sample-teaser">
       {

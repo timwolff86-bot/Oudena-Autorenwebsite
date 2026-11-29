@@ -27,6 +27,7 @@ const blog = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     excerpt: z.string(),
+    translationKey: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

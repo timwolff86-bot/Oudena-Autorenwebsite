@@ -2,9 +2,7 @@
 lang: en
 title: "The Book"
 description: "Oudena – Off Course: setting, themes, and publication status of Tim Falk's novel."
-status: "Work in progress — [Placeholder: Tim to add publisher status/release date]"
 tone: "A multi-perspective novel: documentary-precise, unvarnished – told directly through the eyes of four people whose fates become intertwined."
-releaseDate: "2026-11-09"
 themes:
   - "First contact / threat from space"
   - "Information control and trust in institutions"

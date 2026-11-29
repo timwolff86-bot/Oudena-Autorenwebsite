@@ -2,8 +2,7 @@
 lang: de
 title: "Kontakt"
 description: "Kontakt für Presse, Verlage und Leser*innen von Oudena – Aus der Bahn."
-email: "tim.falk.autor [at] gmail.com"
+email: "tim.falk.autor@gmail.com"
 ---
 
-Für Presseanfragen, Verlagskontakte oder Rückmeldungen von Leser*innen
-erreichst du Tim Falk unter der oben genannten Adresse.
+Du hast eine Frage zum Roman, möchtest über Oudena berichten oder Tim Falk eine Rückmeldung geben? Schreib ihm direkt.

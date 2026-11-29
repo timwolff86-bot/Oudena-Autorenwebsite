@@ -2,9 +2,7 @@
 lang: de
 title: "Das Buch"
 description: "Oudena – Aus der Bahn: Setting, Themen und Erscheinungsstatus des Romans von Tim Falk."
-status: "In Arbeit — [Platzhalter: Verlagsstatus/Erscheinungstermin von Tim ergänzen]"
 tone: "Ein multiperspektivischer Roman: dokumentarisch-präzise, ungeschönt – erzählt direkt aus den Augen von vier Menschen, deren Schicksale sich verbinden."
-releaseDate: "2026-11-09"
 themes:
   - "Erstkontakt/Bedrohung aus dem All"
   - "Informationskontrolle und Vertrauen in Institutionen"

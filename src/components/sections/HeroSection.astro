@@ -17,10 +17,12 @@ const { tagline, teaser } = entry.data as Record<string, string>;
 <section class="hero" id="hero">
   <video
     class="hero__video"
+    preload="none"
+    aria-hidden="true"
     muted
     loop
     playsinline
-    poster="/images/cover.png"
+    poster="/images/background_quer.jpg"
   >
     <source src="/videos/hero-loop.mp4" type="video/mp4" />
   </video>
@@ -38,8 +40,12 @@ const { tagline, teaser } = entry.data as Record<string, string>;
     <p class="lede">{teaser}</p>
     <div class="cta-row">
       <a class="button button--primary" href="#sample">{t('cta.sample')}</a>
-      <a class="button button--outline" href="#contact">{t('cta.newsletter')}</a>
+      <a class="button button--outline" href="#book">{t('nav.book')}</a>
     </div>
+    <button class="hero__motion" type="button" hidden
+      data-play={lang === 'de' ? 'Video abspielen' : 'Play video'}
+      data-pause={lang === 'de' ? 'Video pausieren' : 'Pause video'}>
+    </button>
   </div>
 </section>
 
@@ -56,6 +62,20 @@ const { tagline, teaser } = entry.data as Record<string, string>;
     }
   }
 
+  const control = document.querySelector<HTMLButtonElement>('.hero__motion');
+  if (heroVideo && control) {
+    const refresh = () => {
+      control.textContent = (heroVideo.paused ? control.dataset.play : control.dataset.pause) ?? '';
+    };
+    refresh();
+    control.hidden = false;
+    heroVideo.addEventListener('play', refresh);
+    heroVideo.addEventListener('pause', refresh);
+    control.addEventListener('click', () => {
+      if (heroVideo.paused) heroVideo.play().catch(refresh);
+      else heroVideo.pause();
+    });
+  }
   syncMotion();
   reduceMotionQuery.addEventListener('change', syncMotion);
 </script>
@@ -114,6 +134,16 @@ const { tagline, teaser } = entry.data as Record<string, string>;
     margin-inline-end: 1.25rem;
     padding-block: clamp(2.5rem, 8vw, 5rem);
     text-align: left;
+  }
+
+  .hero__motion {
+    margin-top: 1rem;
+    padding: 0.4rem 0.75rem;
+    color: var(--color-cream);
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-text-muted);
+    border-radius: var(--radius);
+    cursor: pointer;
   }
 
   .hero__tagline {
